@@ -126,6 +126,18 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:20px 0 4px}
 .row.l{justify-content:flex-start;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
 #toast.on{opacity:1;transform:translateX(-50%)}
+.hs{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-weight:600}
+.hs i{width:12px;height:12px;border-radius:50%;background:var(--leaf);flex:none}
+.hs.att i{background:var(--bad)}
+.hc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:16px}
+.hc h3{font-size:16px;margin-bottom:10px}
+.hi{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.hi:first-of-type{border-top:0}
+.sev{flex:none;font:700 11px 'Instrument Sans';text-transform:uppercase;letter-spacing:.04em;border-radius:99px;padding:2px 9px;color:#fff;margin-top:2px}
+.sev.critical{background:var(--bad)}.sev.warning{background:var(--warn)}.sev.info{background:var(--mute)}
+.hi div{min-width:0}.hi small{display:block;color:var(--mute);word-break:break-word}
+.hh{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.hh:first-of-type{border-top:0}
 @media(max-width:820px){
 body{flex-direction:column-reverse}
 nav{width:100%;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around}
@@ -153,6 +165,7 @@ main{padding-top:calc(24px + env(safe-area-inset-top))}
   <button class="t" data-v="tasks"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tasks<span class="bdg" id="tb"></span></button>
   <button class="t" data-v="projects"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Projects</button>
   <button class="t" data-v="ideas"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>Ideas</button>
+  <button class="t" data-v="health"><svg class="i" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Backend<span class="bdg" id="hb"></span></button>
   <div class="sp"></div>
   <button class="t" id="cfg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
@@ -185,6 +198,11 @@ main{padding-top:calc(24px + env(safe-area-inset-top))}
     <div class="chips" id="chips"></div>
     <div id="chat"></div>
     <div class="compose"><textarea id="q" rows="1" placeholder="Ask for marketing ideas, cold-call angles, features to add…"></textarea><button class="btn" id="send">Send</button></div>
+  </section>
+  <section class="view" id="v-health">
+    <div class="head"><div><h1>Backend health</h1><p>Daily check of your Supabase database: security, orders and stock. Runs at 8:00 AM IST.</p></div>
+      <div style="display:flex;gap:10px"><button class="btn ghost" id="hRef">Refresh</button><button class="btn ghost bad" id="hOut">Disconnect</button></div></div>
+    <div id="hbox"></div>
   </section>
 </main>
 
@@ -242,7 +260,7 @@ function spark(h){
 }
 
 // ---------- navigation ----------
-function show(v){$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav .t[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='ideas')$('#q').focus({preventScroll:true});if(v==='tasks')renderTasks()}
+function show(v){$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav .t[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='ideas')$('#q').focus({preventScroll:true});if(v==='tasks')renderTasks();if(v==='health')loadHealth()}
 $$('nav .t[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 const dlg=$('#dlg');
 const BUILTIN=[...$('#mdl').options].map(o=>o.value);
@@ -259,7 +277,7 @@ $('#file').onchange=async e=>{
     save('mas_projects',S.projects);save('mas_reports',S.reports);save('mas_chat',S.chat);save('mas_tasks',S.tasks);renderAll();dlg.close();toast('Backup restored')}
   catch{toast('That file is not a MAS backup')}e.target.value=''};
 $('#wipe').onclick=()=>{if(!confirm('Delete all projects, reports, tasks and chat from this browser?'))return;
-  ['mas_projects','mas_reports','mas_chat','mas_tasks','mas_last','mas_try'].forEach(k=>localStorage.removeItem(k));
+  ['mas_projects','mas_reports','mas_chat','mas_tasks','mas_last','mas_try','mas_hkey'].forEach(k=>localStorage.removeItem(k));hkey='';
   Object.assign(S,{projects:[],reports:{},chat:[],tasks:{}});cur=null;renderAll();dlg.close();toast('All data deleted')};
 
 // ---------- API ----------
@@ -423,10 +441,48 @@ $('#send').onclick=()=>ask($('#q').value);
 $('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('#q').value)}};
 $('#clr').onclick=()=>{S.chat=[];save('mas_chat',S.chat);renderChat()};
 
+
+// ---------- backend health (Supabase daily report) ----------
+const SB={url:'https://mlaudtmyyxdkyneinjat.supabase.co',key:'sb_publishable_45XTKybasRBEgKeMHxGL3g_VVxfFVLi'};
+let hkey=localStorage.getItem('mas_hkey')||'';
+async function fetchHealth(){
+  const r=await fetch(SB.url+'/rest/v1/rpc/get_daily_reports',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_key:hkey,p_days:14}),signal:AbortSignal.timeout(20000)});
+  if(!r.ok){const j=await r.json().catch(()=>({}));const e=new Error(j.message||('Request failed ('+r.status+')'));e.bad=/invalid key/i.test(j.message||'')||r.status===401||r.status===403;throw e}
+  return r.json();
+}
+function setHBadge(rows){const n=rows?.[0]?.status==='attention'?(rows[0].issues||[]).length:0;$('#hb').textContent=n||''}
+function askHKey(msg){
+  $('#hbox').innerHTML=`<div class="empty"><h2>Enter your report key</h2>${msg?`<p class="err">${esc(msg)}</p>`:'Stored only in this browser.'}<div class="add" style="max-width:420px;margin:16px auto 0"><input type="password" id="hk" placeholder="Report key" autocomplete="off"><button class="btn" id="hkGo">Connect</button></div></div>`;
+  const go=()=>{const v=$('#hk').value.trim();if(!v)return;hkey=v;loadHealth(true)};
+  $('#hkGo').onclick=go;$('#hk').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+async function loadHealth(keep){
+  if(!hkey)return askHKey();
+  $('#hbox').innerHTML='<div class="empty">Loading…</div>';
+  try{
+    const rows=await fetchHealth();
+    localStorage.setItem('mas_hkey',hkey);setHBadge(rows);
+    if(!rows.length){$('#hbox').innerHTML='<div class="empty"><h2>No reports yet</h2>The first one is created at 8:00 AM IST.</div>';return}
+    const [l,...old]=rows,m=l.summary||{},att=l.status==='attention';
+    const stat=[['New orders (24h)',m.new_orders_24h],['Paid (24h)',m.paid_orders_24h],['Failed payments',m.failed_payments_24h],['Unpaid over 24h',m.unpaid_over_24h],['Out of stock',m.out_of_stock],['Low stock (1-5)',m.low_stock_1_to_5],['Database size',(m.database_size_mb??'–')+' MB']];
+    $('#hbox').innerHTML=`<div class="hs ${att?'att':''}"><i></i>${att?'Needs attention':'All clear'}<span style="font-weight:400;color:var(--mute)">Report for ${esc(l.report_date)}</span></div>
+    <div class="band" style="grid-template-columns:repeat(4,1fr)">${stat.slice(0,4).map(x=>`<div><em>${esc(x[1]??'–')}</em><span>${esc(x[0])}</span></div>`).join('')}</div>
+    <div class="hc"><h3>${(l.issues||[]).length?'Issues found':'No issues found'}</h3>${(l.issues||[]).map(i=>`<div class="hi"><span class="sev ${esc(i.severity)}">${esc(i.severity)}</span><div><b>${esc(i.title)}</b><small>${esc(i.detail)}</small></div></div>`).join('')||'<span style="color:var(--mute)">Everything checked is in order.</span>'}</div>
+    <div class="hc"><h3>Stock and storage</h3>${stat.slice(4).map(x=>`<div class="hh"><span>${esc(x[0])}</span><b>${esc(x[1]??'–')}</b></div>`).join('')}</div>
+    ${old.length?`<div class="hc"><h3>Previous days</h3>${old.map(r=>`<div class="hh"><span>${esc(r.report_date)}</span><span>${r.status==='ok'?'All clear':esc((r.issues||[]).length)+' issue'+((r.issues||[]).length===1?'':'s')}</span></div>`).join('')}</div>`:''}`;
+  }catch(e){
+    if(e.bad){hkey='';localStorage.removeItem('mas_hkey');askHKey('That key was not accepted.')}
+    else $('#hbox').innerHTML=`<div class="empty"><h2>Could not load the report</h2><p class="err">${esc(e.message)}</p></div>`;
+  }
+}
+$('#hRef').onclick=()=>loadHealth();
+$('#hOut').onclick=()=>{hkey='';localStorage.removeItem('mas_hkey');$('#hb').textContent='';askHKey();toast('Disconnected')};
+
 // ---------- boot ----------
 function renderAll(){renderProjects();renderReports();renderTasks();renderChat()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 renderAll();
+if(hkey)fetchHealth().then(setHBadge).catch(()=>{});
 if(!S.key)setTimeout(openCfg,400);else maybeAuto();
 </script>
 </body>
